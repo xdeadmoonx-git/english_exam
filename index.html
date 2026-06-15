@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT English — тренажёр</title>
+<style>
+  :root{
+    --bg:#13110e; --bg2:#1a1713; --panel:#1e1a15; --panel2:#262019;
+    --line:#332b22; --line2:#3f352a;
+    --ink:#f0e9dd; --dim:#b3a794; --faint:#8a7f6d;
+    --mint:#7fe3c4; --mint-d:#0e2a23;
+    --amber:#f0b357; --amber-d:#2e2310;
+    --rust:#e87a5d; --good:#7fe3c4; --bad:#e87a5d; --warn:#f0b357;
+    --mono:'SFMono-Regular',ui-monospace,'JetBrains Mono','Roboto Mono',Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,system-ui,sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    min-height:100vh;padding:0 16px 60px;
+    background-image:
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:46px 46px;background-position:center top;
+  }
+  body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% -10%,rgba(127,227,196,.06),transparent 55%);pointer-events:none;z-index:0}
+  .wrap{max-width:780px;margin:0 auto;position:relative;z-index:1}
+  header{padding:30px 0 16px;margin-bottom:14px;position:relative}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mint);opacity:.85}
+  h1{font-size:30px;margin:6px 0 4px;letter-spacing:-1px;font-weight:700;line-height:1}
+  h1 em{font-style:normal;color:var(--amber)}
+  .sub{color:var(--dim);font-size:13px;font-family:var(--mono);margin-top:8px}
+  .streak{position:absolute;top:30px;right:0;text-align:right;font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .streak b{display:block;font-size:22px;color:var(--amber);line-height:1}
+  .trace{height:3px;background:var(--line);border-radius:2px;margin:18px 0 4px;position:relative;overflow:hidden}
+  .trace > i{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--mint),var(--amber));box-shadow:0 0 8px rgba(127,227,196,.5);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+  .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin:20px 0}
+  .mode{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:16px;cursor:pointer;transition:.18s;text-align:left;overflow:hidden;color:var(--ink);font-family:var(--sans)}
+  .mode::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;background:var(--accent,var(--mint));opacity:0;transition:.18s}
+  .mode:hover{border-color:var(--accent,var(--mint));transform:translateY(-3px);background:var(--panel2)}
+  .mode:hover::after{opacity:.8}
+  .mode .ic{font-family:var(--mono);font-size:11px;color:var(--accent,var(--mint));letter-spacing:1px}
+  .mode .mt{font-weight:650;font-size:15px;margin:8px 0 3px;color:var(--ink)}
+  .mode .md{font-size:12px;color:var(--dim);line-height:1.45}
+  .mode .badge{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--dim);border:1px solid var(--line2);padding:2px 8px;border-radius:99px}
+  .mode .mastery{margin-top:10px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+  .mode .mastery>i{display:block;height:100%;background:var(--accent,var(--mint));width:0;transition:.4s}
+  .card{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:24px;margin:16px 0;position:relative}
+  .pill{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:2px}
+  .prompt{font-size:25px;font-weight:650;margin:14px 0 4px;line-height:1.25;letter-spacing:-.3px}
+  .answer{font-size:17px;color:var(--mint);margin:16px 0 0;line-height:1.5;padding:15px;background:var(--mint-d);border-radius:11px;border:1px solid #1d4438}
+  .hint{color:var(--dim);font-size:12px;font-family:var(--mono)}
+  input.txt{width:100%;font-size:18px;padding:14px 15px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font-family:var(--sans);margin-top:16px;transition:.15s}
+  input.txt:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(127,227,196,.12)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button.b{flex:1;min-width:120px;font-size:15px;font-weight:650;padding:13px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);cursor:pointer;transition:.14s;font-family:var(--sans)}
+  button.b:hover{border-color:var(--mint);transform:translateY(-1px)}
+  button.b.primary{background:var(--mint);color:#08231c;border-color:var(--mint)}
+  button.b.primary:hover{box-shadow:0 4px 16px rgba(127,227,196,.25)}
+  button.b.ghost{background:transparent}
+  .opts{display:grid;gap:10px;margin-top:18px}
+  .opt{padding:14px 16px;border-radius:11px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:15px;transition:.13s;text-align:left;position:relative;color:var(--ink);font-family:var(--sans)}
+  .opt:hover{border-color:var(--amber);background:var(--panel2)}
+  .opt .k{font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:10px}
+  .opt.correct{border-color:var(--good);background:var(--mint-d);color:var(--good)}
+  .opt.wrong{border-color:var(--bad);background:#2e1712;color:var(--bad)}
+  .opt.dim{opacity:.4}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 0;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .score{color:var(--mint)} .miss{color:var(--rust)}
+  .back{display:inline-flex;align-items:center;gap:7px;color:var(--dim);font-size:12px;cursor:pointer;font-family:var(--mono);margin-bottom:6px;border:none;background:none;padding:8px 0;letter-spacing:.5px}
+  .back:hover{color:var(--mint)}
+  .feedback{margin-top:16px;font-size:15px;font-weight:650;font-family:var(--mono)}
+  .feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+  .qlist{display:flex;flex-direction:column;gap:8px}
+  .qitem{border:1px solid var(--line2);border-radius:11px;overflow:hidden;background:var(--panel)}
+  .qhead{padding:14px 16px;cursor:pointer;font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .qhead:hover{background:var(--panel2)}
+  .qhead .n{color:var(--amber);font-family:var(--mono);font-size:13px;font-weight:700}
+  .qhead .arw{color:var(--dim);transition:.2s}
+  .qhead.act .arw{transform:rotate(180deg);color:var(--mint)}
+  .qbody{max-height:0;overflow:hidden;transition:.28s ease;font-size:14px;line-height:1.6;color:var(--ink)}
+  .qbody.open{max-height:700px}
+  .qbody .inner{padding:0 16px 16px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{font-family:var(--mono);font-size:12px;padding:8px 13px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;color:var(--dim);transition:.13s}
+  .chip:hover{border-color:var(--dim)}
+  .chip.on{border-color:var(--mint);color:var(--mint);background:var(--mint-d)}
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .mcol{display:flex;flex-direction:column;gap:9px}
+  .mtile{padding:13px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer;font-size:14px;transition:.13s;text-align:left;min-height:48px;display:flex;align-items:center;color:var(--ink);font-family:var(--sans)}
+  .mtile:hover{border-color:var(--amber)}
+  .mtile.sel{border-color:var(--amber);background:var(--amber-d);color:var(--amber)}
+  .mtile.gone{opacity:0;pointer-events:none;transform:scale(.9)}
+  .mtile.bad{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .done{text-align:center;padding:34px 12px}
+  .done .big{font-size:52px;font-weight:750;margin:8px 0;letter-spacing:-2px}
+  .done .lbl{color:var(--dim);font-family:var(--mono);font-size:13px}
+  .done .verdict{margin:16px 0;font-weight:700;font-size:17px;font-family:var(--mono)}
+  .small{font-size:13px;color:var(--dim);line-height:1.6}
+  .small b{color:var(--ink)}
+  .timer{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--amber)}
+  .timer.low{color:var(--rust);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.5}}
+  footer{margin-top:34px;text-align:center;color:var(--faint);font-size:11px;font-family:var(--mono);letter-spacing:.5px}
+  .resetlink{color:var(--faint);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .resetlink:hover{color:var(--rust)}
+  @media(max-width:480px){
+    h1{font-size:24px} .prompt{font-size:21px} .done .big{font-size:42px}
+    .streak{position:static;text-align:left;margin-top:12px}
+    .match-grid{gap:7px} .mtile{font-size:13px;padding:11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">RTU MIREA · ESSENTIAL ENGLISH FOR IT</div>
+    <h1>Тренажёр <em>/</em> экзамен</h1>
+    <div class="sub" id="subline">3–4 семестр · билет 30 баллов · проходной 11</div>
+    <div class="streak" id="streakbox"></div>
+  </header>
+  <div id="app"></div>
+  <footer>
+    данные из методички кафедры ин. языков · прогресс хранится в браузере ·
+    <span class="resetlink" onclick="resetProgress()">сбросить статистику</span>
+  </footer>
+</div>
+<script>
+// ===== ДАННЫЕ ТРЕНАЖЁРА =====
+
+// 1. Аббревиатуры (расшифровка)
+const ABBR = [
+  ["2FA","Two-Factor Authentication"],
+  ["ADSL","Asymmetric Digital Subscriber Line"],
+  ["AI","Artificial Intelligence"],
+  ["ALU","Arithmetic Logic Unit"],
+  ["ANN","Artificial Neural Network"],
+  ["AR","Augmented Reality"],
+  ["ASCII","American Standard Code for Information Interchange"],
+  ["BASIC","Beginner's All-purpose Symbolic Instruction Code"],
+  ["BD","Blu-ray disc"],
+  ["BIOS","Basic Input/Output System"],
+  ["CAPTCHA","Completely Automated Public Turing test to tell Computers and Humans Apart"],
+  ["CD-R","Compact Disc Recordable"],
+  ["CD-ROM","Compact Disc Read-Only Memory"],
+  ["CD-RW","Compact Disc Rewritable"],
+  ["CGI","Computer-Generated Image"],
+  ["CLI","Command Line Interface"],
+  ["CNN","Convolutional Neural Network"],
+  ["CPU","Central Processing Unit"],
+  ["CSS","Cascading Style Sheets"],
+  ["DDoS","Distributed Denial of Service"],
+  ["DDR4","Double Data Rate 4"],
+  ["DNS","Domain Name System"],
+  ["DoS","Denial of Service"],
+  ["DRAM","Dynamic Random Access Memory"],
+  ["DSL","Digital Subscriber Line"],
+  ["DVD","Digital Versatile Disc"],
+  ["EEPROM","Electrically Erasable Programmable Read-Only Memory"],
+  ["ENIAC","Electronic Numerical Integrator and Computer"],
+  ["EPROM","Erasable Programmable Read-Only Memory"],
+  ["FGT","Floating Gate Transistors"],
+  ["FORTRAN","FORmula TRANslator"],
+  ["FTP","File Transfer Protocol"],
+  ["GB","Gigabyte"],
+  ["GHz","Gigahertz"],
+  ["GSM","Global System for Mobile Communications"],
+  ["GUI","Graphical User Interface"],
+  ["HDD","Hard Disk Drive"],
+  ["HLAI","Human-Like / Human-Level Artificial Intelligence"],
+  ["HTML","Hyper Text Markup Language"],
+  ["HTTP","Hyper Text Transfer Protocol"],
+  ["IBM","International Business Machines"],
+  ["ICANN","Internet Corporation for Assigned Names and Numbers"],
+  ["IoT","the Internet of Things"],
+  ["IR","Instruction Register"],
+  ["ISDN","Integrated Services Digital Network"],
+  ["ISP","Internet Service Provider"],
+  ["JS","JavaScript"],
+  ["JVM","Java Virtual Machine"],
+  ["KB","Kilobyte"],
+  ["LAN","Local Area Network"],
+  ["LCD","Liquid Crystal Display"],
+  ["MAC address","Media Access Control address"],
+  ["MAN","Metropolitan Area Network"],
+  ["MFA","Multi-Factor Authentication"],
+  ["ML","Machine Learning"],
+  ["MROM","Masked Read-Only Memory"],
+  ["MS Word","Microsoft Word"],
+  ["MS-DOS","Microsoft Disk Operating System"],
+  ["NAND Flash","Not AND Flash"],
+  ["NN","Neural Networks"],
+  ["NOR Flash","Not OR Flash"],
+  ["OOP","Object-Oriented Programming"],
+  ["OS","Operating System"],
+  ["OSI","Open System Interconnection"],
+  ["PAN","Personal Area Network"],
+  ["PC (computer)","Personal Computer"],
+  ["PC (register)","Program Counter"],
+  ["PHP","Hypertext Preprocessor"],
+  ["PROM","Programmable Read-Only Memory"],
+  ["RAM","Random Access Memory"],
+  ["RNN","Recurrent Neural Network"],
+  ["ROM","Read-Only Memory"],
+  ["SDRAM","Synchronous Dynamic Random Access Memory"],
+  ["SDSL","Symmetric Digital Subscriber Line"],
+  ["SEO","Search Engine Optimization"],
+  ["SMT","Simultaneous Multi-threading Technology"],
+  ["SMTP","Simple Mail Transfer Protocol"],
+  ["SQL","Structured Query Language"],
+  ["SRAM","Static Random Access Memory"],
+  ["SSD","Solid State Drive"],
+  ["SSL","Secure Sockets Layer"],
+  ["TB","Terabyte"],
+  ["TCP/IP","the Transmission Control Protocol and the Internet Protocol"],
+  ["UDP","User Datagram Protocol"],
+  ["UIDs","Unique Identifiers"],
+  ["UNIVAC I","Universal Automatic Computer"],
+  ["URL","Uniform Resource Locator"],
+  ["USB","Universal Serial Bus"],
+  ["VDSL","Very High Bit Rate DSL"],
+  ["VR","Virtual Reality"],
+  ["WAF","Web Application Firewall"],
+  ["WAN","Wide Area Network"],
+  ["Wi-Fi","Wireless Fidelity"],
+  ["WiMAX","Worldwide Interoperability for Microwave Access"],
+  ["WIMP","Windows Icons Menus Pointer"],
+  ["WLAN","Wireless Local Area Network"],
+  ["WWW","World Wide Web"],
+  ["WYSIWYG","What You See Is What You Get"],
+  ["Yandex","Yet Another iNDEXer"]
+];
+
+// 2. Лексика: [английский, русский]
+const VOCAB = [
+  ["abacus","счёты"],
+  ["access point","точка доступа"],
+  ["access time (seek time)","время доступа"],
+  ["addition","сложение"],
+  ["adware","рекламное ПО"],
+  ["AI (artificial intelligence)","искусственный интеллект"],
+  ["analog signal","аналоговый сигнал"],
+  ["application / app","приложение"],
+  ["AR (augmented reality)","дополненная реальность"],
+  ["ALU (Arithmetic Logic Unit)","арифметико-логическое устройство"],
+  ["assembler","ассемблер"],
+  ["assembly languages","языки ассемблера, низкоуровневые языки"],
+  ["attenuation of a signal","затухание (ослабление) сигнала"],
+  ["backdoor","лазейка в системе безопасности"],
+  ["backend development","разработка серверных компонентов вебсайта"],
+  ["backpropagation","алгоритм обратного распространения ошибки"],
+  ["backup","резервное копирование"],
+  ["bandwidth","пропускная способность"],
+  ["BIOS (Basic Input/Output System)","базовая система ввода/вывода"],
+  ["battery pack","аккумуляторная батарея"],
+  ["binary code","двоичный код"],
+  ["broadband connection","широкополосный интернет"],
+  ["built-in webcam","встроенная камера"],
+  ["bus","шина"],
+  ["bus width","разрядность шины"],
+  ["bus topology","топология общая шина"],
+  ["cache coherency","когерентность кэша"],
+  ["cache hit","попадание в кэш"],
+  ["cache miss","промах кэша"],
+  ["cache line size","размер кэш-строки"],
+  ["calculations, computations","вычисления"],
+  ["capacitor","конденсатор"],
+  ["cellular connection","сотовая связь"],
+  ["CPU (Central Processing Unit)","центральный процессор"],
+  ["circuit board","печатная плата"],
+  ["ciphertext","зашифрованный текст"],
+  ["client-server architecture","архитектура клиент-сервер"],
+  ["clock speed","тактовая частота"],
+  ["cloud storage","облачное хранение"],
+  ["coaxial cable","коаксиальный кабель"],
+  ["compatible","совместимый"],
+  ["compiler","компилятор"],
+  ["consistent data","согласованные данные"],
+  ["control unit","блок управления"],
+  ["cooperative multitasking","кооперативная (невытесняющая) многозадачность"],
+  ["copper cable","медный провод"],
+  ["crawler-based search engine","автоматизированная поисковая система"],
+  ["crawling","поиск (сканирование информации)"],
+  ["CSS (Cascading Style Sheets)","каскадные таблицы стилей"],
+  ["data link layer","канальный уровень"],
+  ["data transfer rate","скорость передачи данных"],
+  ["data transmission","передача данных"],
+  ["datagram packet switching","коммутация дейтаграммных пакетов"],
+  ["DDoS attack","распределённая атака на отказ в обслуживании"],
+  ["debugging","отладка"],
+  ["dedicated line","выделенная линия"],
+  ["default settings","настройки по умолчанию"],
+  ["delay / latency","задержка (передачи сигнала)"],
+  ["desktop PC","стационарный компьютер"],
+  ["detachable keyboard","съёмная клавиатура"],
+  ["dial-up connection","коммутируемое соединение"],
+  ["differential backup","разностное резервное копирование"],
+  ["digital signal","цифровой сигнал"],
+  ["DSL (Digital Subscriber Line)","цифровая абонентская линия"],
+  ["directory","каталог, папка"],
+  ["distortion of a signal","искажение сигнала"],
+  ["division","деление"],
+  ["download speed","скорость скачивания (загрузки)"],
+  ["encapsulation","инкапсуляция"],
+  ["encryption","шифрование"],
+  ["energy consumption","энергопотребление"],
+  ["erasable","перезаписываемый"],
+  ["executable file","исполняемый файл"],
+  ["expansion card","карта расширения"],
+  ["expansion slots","слоты расширения"],
+  ["external hard disk drive (HDD)","внешний жёсткий диск"],
+  ["feature","характеристика, особенность"],
+  ["fiber-optic cable","оптоволоконный кабель"],
+  ["firewall","брандмауэр, межсетевой экран"],
+  ["firmware","прошивка"],
+  ["floating gate transistor","транзистор с плавающим затвором"],
+  ["floppy disk","дискета"],
+  ["font","шрифт"],
+  ["formatting","форматирование"],
+  ["freeware","бесплатное ПО"],
+  ["frontend development","разработка интерфейса вебсайта"],
+  ["front side bus","системная (фронтальная) шина"],
+  ["FTP (File Transfer Protocol)","протокол передачи данных"],
+  ["fully connected neural networks","полносвязные нейросети"],
+  ["geostationary satellite","геостационарный спутник"],
+  ["GUI (Graphical User Interface)","графический интерфейс пользователя"],
+  ["handheld, portable devices","портативные устройства"],
+  ["hardware","аппаратное обеспечение"],
+  ["head crash","авария головки HDD"],
+  ["headphones","наушники"],
+  ["heuristic scanning","эвристическое сканирование"],
+  ["high level language","высокоуровневый язык"],
+  ["high-speed Internet connection","высокоскоростное интернет-соединение"],
+  ["host-based firewall","межсетевой экран узлов"],
+  ["hot spot","общая точка доступа"],
+  ["HTML (Hypertext Markup Language)","язык разметки гипертекста"],
+  ["HTTP (Hyper Text Transfer Protocol)","протокол гипертекстовой передачи"],
+  ["human-powered directory","веб-каталог"],
+  ["hyperlink","гиперссылка"],
+  ["incremental backup","выборочное копирование"],
+  ["indexing","индексирование"],
+  ["input device","устройство ввода информации"],
+  ["IR (Instruction Register)","регистр инструкций"],
+  ["integrated circuit","микросхема, интегральная схема"],
+  ["interpreter","интерпретатор"],
+  ["inheritance","наследование"],
+  ["IoT (the Internet of Things)","интернет вещей"],
+  ["jump command","команда перехода"],
+  ["kernel","ядро операционной системы"],
+  ["keylogger","клавиатурный шпион"],
+  ["laptop PC","ноутбук"],
+  ["laser beam","лазерный луч"],
+  ["layout","расположение, макет сайта"],
+  ["LAN (Local Area Network)","локальная сеть"],
+  ["low-level language","низкоуровневый язык"],
+  ["machine learning","машинное обучение"],
+  ["magnetic tape","магнитная лента"],
+  ["mainframe","мейнфрейм, мощный сервер"],
+  ["make a backup","сделать резервную копию"],
+  ["malware","вредоносное ПО"],
+  ["MAN (Metropolitan Area Network)","городская сеть"],
+  ["markup tags","теги разметки"],
+  ["memory allocation","выделение (распределение) памяти"],
+  ["memory capacity","объём памяти"],
+  ["memory card","карта памяти"],
+  ["mesh topology","ячеистая (многосвязная) топология"],
+  ["Meta-Search engine","метапоисковая система"],
+  ["misdirection routine","процедура дезориентации"],
+  ["multi-core CPU","многоядерный процессор"],
+  ["multiplication","умножение"],
+  ["multi-tasking","многозадачность"],
+  ["network backbone","сетевая магистраль"],
+  ["network bridge","сетевой мост"],
+  ["network gateway","сетевой шлюз"],
+  ["network hub","концентратор"],
+  ["network switch","коммутатор"],
+  ["network-based firewall","сетевой брандмауэр"],
+  ["neural network","нейронная сеть"],
+  ["node","узел сети"],
+  ["non-volatile","энергонезависимый"],
+  ["Off-Page SEO","внешняя поисковая оптимизация"],
+  ["office suite (package)","пакет офисных приложений"],
+  ["On-Page SEO","поисковая оптимизация страницы"],
+  ["open-source software","программы с открытым исходным кодом"],
+  ["organic results","естественные результаты поиска"],
+  ["OSI model","модель взаимодействия открытых систем"],
+  ["output device","устройство вывода информации"],
+  ["packet switching","пакетная коммутация"],
+  ["partition","раздел на жёстком диске"],
+  ["payload","полезная нагрузка"],
+  ["PC (Program Counter)","счётчик команд"],
+  ["peer-to-peer architecture","одноранговая сеть"],
+  ["performance","производительность"],
+  ["peripherals","подключаемое оборудование"],
+  ["PAN (Personal Area Network)","персональная сеть"],
+  ["phishing","фишинг, интернет-мошенничество"],
+  ["piggybacking","несанкционированное проникновение вслед за пользователем"],
+  ["pit","ячейка памяти оптических дисков"],
+  ["plaintext","открытый (незашифрованный) текст"],
+  ["platter","пластина жёсткого диска"],
+  ["power-supply unit","блок питания"],
+  ["preemptive multitasking","вытесняющая многозадачность"],
+  ["primary storage device","основное запоминающее устройство"],
+  ["proprietary software","закрытое (защищённое) ПО"],
+  ["punched card","перфокарта"],
+  ["RAM (Random Access Memory)","оперативное запоминающее устройство (ОЗУ)"],
+  ["ranking","ранжирование"],
+  ["ransomware","программы-вымогатели"],
+  ["raw data","необработанные данные"],
+  ["ROM (Read Only Memory)","постоянное запоминающее устройство (ПЗУ)"],
+  ["read-write head","головка чтения/записи"],
+  ["real-time OS","операционная система реального времени"],
+  ["remote access","удалённый доступ"],
+  ["reproduction routine","процедура самокопирования"],
+  ["request / query / search string","запрос"],
+  ["ring topology","кольцевая топология"],
+  ["robotics","робототехника"],
+  ["router","маршрутизатор"],
+  ["satellite connection","спутниковая связь"],
+  ["search engine","поисковая система"],
+  ["search index","база данных поисковика"],
+  ["search box / search bar","строка поиска"],
+  ["security measures","меры безопасности"],
+  ["semiconductor","полупроводник"],
+  ["sensitive data","конфиденциальные данные"],
+  ["session layer","сеансовый уровень"],
+  ["shareware","условно бесплатное ПО"],
+  ["signature-based scanning","сигнатурное сканирование"],
+  ["silicon","кремний"],
+  ["SMT (Simultaneous MultiThreading)","одновременная многопоточность"],
+  ["smart home appliances","умные приборы"],
+  ["software","программное обеспечение"],
+  ["source code","исходный код"],
+  ["speakers","колонки"],
+  ["spreadsheets","электронные таблицы"],
+  ["spyware","шпионские программы"],
+  ["SSD (Solid State Drive)","твердотельный накопитель"],
+  ["SSL (Secure Sockets Layer)","протокол защищённых соединений"],
+  ["star topology","топология звезда"],
+  ["storage device","устройство хранения данных"],
+  ["storage medium","носитель информации"],
+  ["streaming video","потоковое видео"],
+  ["subscribers","абоненты"],
+  ["subtraction","вычитание"],
+  ["supercomputer","суперкомпьютер"],
+  ["system clock","тактовый генератор"],
+  ["system unit","системный блок"],
+  ["tablet PC","планшет"],
+  ["templates","шаблоны"],
+  ["timesharing operating systems","ОС с режимом разделения времени"],
+  ["to archive","архивировать"],
+  ["to click a suspicious link","переходить по подозрительной ссылке"],
+  ["to deny access","отказать в доступе"],
+  ["to edit","редактировать"],
+  ["to encrypt data","шифровать данные"],
+  ["to erase / delete / remove","стирать данные"],
+  ["to prevent an unauthorized access","предотвратить несанкционированный доступ"],
+  ["to run an infected program","запускать заражённую программу"],
+  ["to spread / propagate viruses","распространять вирусы"],
+  ["to update antivirus software","обновлять антивирусное ПО"],
+  ["touch screen","сенсорный экран"],
+  ["touchpad","сенсорная панель"],
+  ["track","дорожка на диске"],
+  ["transceiver","приёмопередатчик"],
+  ["trigger","запуск, активация вируса"],
+  ["twisted-pair cable","витая пара"],
+  ["UDP (User Datagram Protocol)","протокол пользовательских дейтаграмм"],
+  ["unauthorized access","несанкционированный доступ"],
+  ["upload speed","скорость отправки"],
+  ["URL (Uniform Resource Locator)","универсальный указатель ресурса"],
+  ["USB port","USB порт"],
+  ["USB-flash drive / memory stick","флеш-накопитель"],
+  ["vacuum tubes","электронные лампы"],
+  ["virtual keyboard","виртуальная клавиатура"],
+  ["virtual circuit switching","коммутация виртуальных каналов"],
+  ["volatile","энергозависимый"],
+  ["VR (Virtual Reality)","виртуальная реальность"],
+  ["website builder","конструктор веб-сайтов"],
+  ["website defacement","искажение информации на вебсайте"],
+  ["weight","вес (веса)"],
+  ["WLAN (Wireless Local Area Network)","беспроводная локальная сеть"],
+  ["word processor","текстовый редактор"],
+  ["worm","червь"],
+  ["write-back cache","кэш с обратной (отложенной) записью"],
+  ["write-through cache","кэш со сквозной записью"]
+];
+
+// 3. Определения терминов: [термин, определение на английском]
+const DEFS = [
+  ["Abacus","An ancient counting tool invented in China around 1300 BC used to perform basic arithmetical operations such as addition, subtraction, multiplication, and division."],
+  ["Arithmetic Logic Unit (ALU)","The specific part of the CPU that performs actual arithmetic and logical operations."],
+  ["Integrated Circuit (IC)","A miniature electronic circuit consisting of various interconnected components fabricated onto a single semiconductor substance."],
+  ["Moore's Law","A theory predicting that computer processing power doubles approximately every two years as more transistors are placed on a circuit."],
+  ["Parallel processing","A computing method where multiple processors or cores perform several calculations simultaneously."],
+  ["Semiconductor","A material, such as silicon, whose ability to conduct electricity increases as its temperature rises."],
+  ["The Analytical Engine","A mechanical computer designed in the 1830s by Charles Babbage, the first machine resembling modern computers (ALU, control unit, memory, I/O)."],
+  ["Fifth-generation computers","Modern computers based on parallel processing and AI, designed to simulate human reasoning and respond to natural language input."],
+  ["First-generation computers","Electronic digital computers (1940s) using vacuum tubes, enormous in size, with high electricity consumption, solving only one problem at a time."],
+  ["Fourth-generation computers","Computers (mid-1970s–present) based on a single microprocessor chip, supporting GUI and network connectivity."],
+  ["The Pascaline","The first mechanical adding machine, built by Blaise Pascal (1642–1644), capable of addition and subtraction."],
+  ["Second-generation computers","Computers (late 1950s–early 1960s) using transistors instead of vacuum tubes; ten times faster and smaller."],
+  ["Third-generation computers","Computers (1965–1972) built with integrated circuits, enabling a million calculations per second at lower cost."],
+  ["Transistor","A semiconductor that controls voltage or current flow acting as a switch; replaced vacuum tubes in second-generation computers."],
+  ["Vacuum tube","An electronic device that regulates electron movement in a vacuum, used in first-generation computers."],
+  ["Desktop PC","A personal computer designed for use in a single, stationary location (system unit, monitor, keyboard, mouse)."],
+  ["Laptop PC","A portable, lightweight computer with a hinged design, flat LCD screen, built-in keyboard with touchpad, and battery."],
+  ["Mainframe","A large, powerful computer supporting multiple users and thousands of simultaneous queries, used for large-scale data processing."],
+  ["Netbook","A mobile computer typically smaller than a laptop, popular for basic web browsing with fewer functions."],
+  ["Server","A central computer connected to client workstations, designed to store data and provide services with higher processing power."],
+  ["Supercomputer","The fastest type of computer, containing tens of thousands of processors for data-intensive tasks like weather forecasting."],
+  ["Tablet PC","A highly portable mobile device with a touch screen interface, usually lacking a physical keyboard, using a mobile OS."],
+  ["Touchpad","A sensitive pad built into a laptop keyboard that lets the user move the pointer by touch, replacing a mouse."],
+  ["BIOS","A ROM chip on the motherboard containing firmware used to perform hardware initialization during booting."],
+  ["Bus","An electrical channel that carries signals and allows devices inside the computer to communicate."],
+  ["Central Processing Unit (CPU)","The 'brain' of the computer, built into a single chip, responsible for executing instructions and coordinating other units."],
+  ["Clock speed","The measurement of how many cycles a CPU executes per second, measured in gigahertz (GHz)."],
+  ["Control Unit","The component of the CPU that interprets instructions and directs the rest of the hardware to execute them."],
+  ["Expansion slot","A socket on the motherboard that allows users to install expansion cards to add features like sound or network."],
+  ["Hardware","Any physical, electronic, or mechanical part of a computer system that can be seen or touched."],
+  ["Input device","A hardware unit that enables the user to enter data into the computer's memory (keyboard, mouse, scanner)."],
+  ["Instruction register (IR)","A CPU register that holds the instruction that is being executed now."],
+  ["Motherboard","The main circuit board of a computer holding the CPU, memory chips, expansion slots, and controllers."],
+  ["Output device","Any peripheral that allows the user to extract or view results, such as a monitor or printer."],
+  ["Peripherals","Physical units attached to the computer, including input, output, and storage devices."],
+  ["Program counter (PC)","A CPU register that keeps track of the next instruction to be performed."],
+  ["Registers","High-speed memory units within the CPU used to store data immediately needed for instruction execution."],
+  ["SMT","A technology that allows two threads to run on a single core, enabling more effective use of CPU resources."],
+  ["Cache hit","A situation when the processor finds data in the cache area."],
+  ["Cache memory","Very fast volatile memory that holds recently accessed data and acts as a buffer between main memory and the processor."],
+  ["Cache miss","A situation when the processor does not find data in the cache and reads it in the slower RAM."],
+  ["Primary memory","An internal storage device, such as cache or RAM, directly accessed by the CPU with minimum or no delay."],
+  ["RAM","Volatile memory that stores data temporarily and gets erased when the computer is turned off."],
+  ["ROM","Non-volatile memory including BIOS, firmware and bootloaders that store critical instructions to initiate the system."],
+  ["Write-back cache","A method changing data in the cache area first, while RAM is updated later."],
+  ["Write-through cache","A method of refreshing data in the cache and main memory simultaneously."],
+  ["Access time","The amount of time it takes for a storage device to search and locate data."],
+  ["Capacity","The maximum amount of data a storage device can contain."],
+  ["CD-R","A type of CD released blank that can be recorded on once only."],
+  ["CD-ROM","A type of CD that comes pre-recorded and doesn't allow changing the data stored on it."],
+  ["CD-RW","A type of CD whose data can be written, read, erased, and rewritten."],
+  ["Flash memory","A type of non-volatile memory that uses electronic circuits to store and retrieve data."],
+  ["Floppy disk","An outdated storage device of low capacity made of flexible plastic with data on magnetic tracks."],
+  ["Magnetic storage","A type of storage in which data is written by magnetizing particles on a disk or tape."],
+  ["NAND flash","A type of flash memory providing slow access to large amounts of data, used in SSDs and USB drives."],
+  ["NOR flash","A type of flash memory providing fast access to small amounts of data, used in bootloaders and firmware."],
+  ["Optical storage","A type of storage where data is written as reflective marks and read with a laser."],
+  ["Read/write head","A part of an HDD that reads and writes data by magnetizing and demagnetizing fields on spinning platters."],
+  ["Transfer rate","The average speed at which data can be transmitted from one device to another."],
+  ["CLI","The way to interact with a computer system through typing commands as lines of text."],
+  ["Compatible","Being able to work with another device or program."],
+  ["Cooperative multitasking","A multitasking technique in which the OS never initiates a context switch from a running process."],
+  ["Device driver","A type of software that controls specific hardware of the computer system."],
+  ["Firmware","Permanent software or set of instructions stored in ROM of the computer system."],
+  ["GUI","A user-friendly interface based on graphics; it uses a WIMP environment."],
+  ["Open-source software","Software whose copyright holder grants users rights to use, study, change, and distribute it for any purpose."],
+  ["Operating system","A set of programs that manage hardware resources, establish a user interface, and provide an environment for applications."],
+  ["Preemptive multitasking","Multitasking where the OS can initiate a context switch by priority, preempting the active task."],
+  ["Proprietary software","Non-free software whose users are not allowed to share, modify, or distribute modifications."],
+  ["Spreadsheet","A computer application for organization, analysis and storage of data in a tabular form."],
+  ["Word processor","A computer application used to compose and edit texts."],
+  ["Ad hoc topology","A wireless peer-to-peer network that does not rely on existing infrastructure."],
+  ["Bluetooth","A wireless technology that allows mobile and peripheral devices to communicate over short distances."],
+  ["Bus topology","A network setup where all nodes connect directly to a single central cable (backbone or bus)."],
+  ["Client-server network","A computing model in which multiple clients connect to a central server to access resources."],
+  ["Computer network","A group of computers that use common communication protocols to share resources over digital interconnections."],
+  ["Hybrid topology","A network structure that combines two or more different types of topologies into a single system."],
+  ["IP address","The unique identifying number assigned to every device connected to the internet."],
+  ["Latency","The time delay between a user's action and the system's response, measured in milliseconds."],
+  ["Local area network (LAN)","A collection of devices connected together in one physical location, such as a building or office."],
+  ["MAC address","A 12-digit hexadecimal number that uniquely identifies every device connected to a network."],
+  ["Mesh topology","A configuration where every device is interconnected with every other, providing multiple data routes."],
+  ["Metropolitan Area Network (MAN)","A high-speed network that interconnects multiple LANs within a city or large campus."],
+  ["Network bridge","A hardware component connecting networks that use the same protocol."],
+  ["Network gateway","A device or software enabling communication between two networks using different protocols."],
+  ["Network hub","A node that broadcasts data to every device connected to it without restriction."],
+  ["Network switch","Like a hub, but forwards data to the specific device only, based on its MAC address."],
+  ["Network topology","The configuration of the elements (nodes) of a network."],
+  ["Peer-to-peer network","A network architecture in which all computers have the same capabilities without a separate server."],
+  ["Ring topology","A LAN topology in which all devices are interconnected in a continuous loop."],
+  ["Router","A networking device that can send data packets from one network to another."],
+  ["Star topology","A LAN topology in which all data flows through a central hub."],
+  ["Application layer","The OSI layer that serves as the interface between end-user applications and network services."],
+  ["Data link layer","The OSI layer responsible for node-to-node data transfer on a local network segment."],
+  ["Network layer","The OSI layer that handles routing, forwarding, and logical addressing (IP addresses)."],
+  ["OSI model","A set of rules explaining how different computer systems communicate over a network."],
+  ["Physical layer","The lowest OSI layer, responsible for transmitting raw bits of data over physical cable or wireless."],
+  ["Presentation layer","The OSI layer that acts as translator, ensuring application data can be understood by the receiving system."],
+  ["Session layer","The OSI layer that manages establishment, maintenance, and termination of sessions between applications."],
+  ["Transport layer","The OSI layer ensuring reliable, ordered, error-checked delivery of data between hosts."],
+  ["Tree topology","A network setup combining star and bus topologies into a hierarchical structure."],
+  ["Wide Area Network (WAN)","A network that connects computers over a large geographical area, such as a country or continent."],
+  ["Wired networks","Communication systems that connect devices using physical cables (Ethernet, fiber, coaxial)."],
+  ["Wireless LAN (WLAN)","A wireless network forming a LAN by linking devices over Wi-Fi radio signals."],
+  ["Bandwidth","The measure of how much information can pass through a data connection in a given time, in bits per second."],
+  ["Cellular network","A radio-based network distributed over land areas called cells, each served by a cell tower."],
+  ["Datagram packet switching","A method that treats each packet as a separate entity, routed independently and reassembled at the destination."],
+  ["Dial-up connection","The most archaic way to access the Internet using a standard phone line and analog modem."],
+  ["Digital Subscriber Line","A broadband technology for telephone lines allowing Internet and voice calls at the same time."],
+  ["Fiber-optic technology","The fastest wired way to access the Internet, transmitting info as pulses of light through glass/plastic fiber."],
+  ["TCP/IP stack","A four-layer protocol model used on the Internet to govern how data is transmitted between computers."],
+  ["World Wide Web (WWW)","An information system accessible through the Internet where resources are identified by a URL."],
+  ["Virtual circuit switching","An approach where a path is built between source and destination through which all packets are routed."],
+  ["Ranking","The process of ordering search results from most relevant to least relevant."],
+  ["Web crawler","A program (spider) that browses the web to discover new content by following hyperlinks and storing copies in an index."],
+  ["Human-powered directory","A system that depends on human editors for its listings, matching queries against submitted descriptions."],
+  ["Meta-search engine","A search engine with no index of its own; it sends queries to other engines and compiles top results."],
+  ["Search bar","A field on the screen that allows users to enter keywords or phrases to find content."],
+  ["Web browser","Software that serves as a gateway to the WWW, identifying URLs and displaying pages."],
+  ["Search engine","A software system that scans, indexes, and retrieves web content to help users find information."],
+  ["Hyperlink","A highlighted word or image in a hypertext document that takes a user to another location when clicked."],
+  ["Backend development","A field of web development associated with the part of the site connected to the server."],
+  ["CSS","A mechanism for adding style (fonts, colors, spacing) to web documents."],
+  ["Frontend development","A field of web development that focuses on the visible part of the site."],
+  ["HTML","A code used to describe the structure of information on a webpage, telling the browser how to display content."],
+  ["JavaScript","A programming language used to create dynamically updating content, animations, menus, and clickable buttons."],
+  ["SEO","A set of improvements that increases a site's visibility and helps it rank higher on the results page."],
+  ["Website builder","A platform used to create a website without having to code."],
+  ["Assembly language","A low-level language using symbolic instructions rather than raw binary to communicate with hardware."],
+  ["Object-oriented programming (OOP)","A paradigm relying on classes and objects, where objects encapsulate data and functions."],
+  ["Compiler","A program that converts a high-level source program into object code in one go."],
+  ["Interpreter","A program that translates source code line by line as the program is running."],
+  ["Inheritance","The ability of one class of objects to use properties and behavior of another class."],
+  ["Polymorphism","A language's ability to process objects differently depending on their data type or class."],
+  ["Encapsulation","A concept that combines data (attributes) and methods (functions) into a single unit."],
+  ["Source code","A set of instructions in a high-level language defining how a program should function."],
+  ["Machine code","A code made of just two numbers (0 and 1)."],
+  ["Debugging","The technique of detecting and correcting errors which may occur in programs."],
+  ["Adware","A form of financially supported malware that usually presents itself as unwanted commercials."],
+  ["Backdoor","A technique leaving an illicit program within a completed program that allows unauthorized entry."],
+  ["DDoS attack","An attack where hackers overload networks and servers with traffic so systems can't keep up."],
+  ["Hijacking","A type of cybercrime that redirects anyone trying to visit a certain site elsewhere."],
+  ["Keylogger","A type of spyware used to monitor and record each keystroke, most often to steal passwords."],
+  ["Miner","A virus that uses your computer power to earn cryptocurrency for others."],
+  ["Misdirection routine","The virus component that allows it to hide itself."],
+  ["Payload","The virus component that does the damage to the computer system."],
+  ["Phishing","A cybercrime where the attacker sends a fake message to trick a person into revealing sensitive information."],
+  ["Piracy","Unauthorized copying of a program for sale or distribution to other users."],
+  ["Ransomware","Malware that encrypts or blocks data unless a payment is made."],
+  ["Reproduction routine","The virus component that allows it to self-replicate and infect other programs."],
+  ["Salami shaving","A crime where a program transfers a small amount of money from many accounts to make a profit."],
+  ["Spyware","Malicious software that enters a device, gathers data and forwards it to a third party without consent."],
+  ["Trigger","The virus component that activates the payload."],
+  ["Trojan","Malware that misleads users about its true intent by pretending to be a useful program."],
+  ["Website defacement","A cybercrime that involves changing the information shown on another person's website."],
+  ["Worm","A standalone malicious program that replicates itself across a network without attaching to a host file."],
+  ["Antivirus software","Software designed to detect, prevent and remove malicious software such as viruses, worms and Trojans."],
+  ["Asymmetric encryption","A method using a linked pair of keys — a public key for encryption and a private key for decryption."],
+  ["Brute force","A threat where a hacker tries to access a system by systematically testing different passwords."],
+  ["Ciphertext","Encrypted text transformed from plaintext using an encryption algorithm."],
+  ["Cryptanalysis","A method of spotting a weakness in the cipher aiming to decrypt encoded data."],
+  ["Cryptographic key","A randomized string of bits used to encrypt and/or decrypt data."],
+  ["Cryptography","The process of hiding or coding information so that only the intended person can read it."],
+  ["Cybersecurity","The practice of protecting computers, servers, networks, devices and data from attacks."],
+  ["Differential backup","A method that copies all files changed since the last full backup."],
+  ["Encryption","A way of encoding data so that only authorized parties can understand the information."],
+  ["Firewall","A combination of software and hardware used to protect private networks by filtering incoming traffic."],
+  ["Heuristic scanning","A detection technique identifying potentially malicious software without an exact signature match."],
+  ["Incremental backup","A backup that only copies data changed or created since the previous backup of any type."],
+  ["Multi-factor authentication (MFA)","A verification technology that requires more than one type of user validation."],
+  ["Password","Secret data, typically a string of characters, used to confirm a user's identity."],
+  ["Secure Sockets Layer (SSL)","An Internet security protocol that encrypts data for secure communication between devices."],
+  ["Signature","A distinguishing feature that every computer virus contains."],
+  ["Symmetric encryption","The process of using a single key to both encrypt and decrypt data."],
+  ["Web application firewall (WAF)","Software that protects web apps by filtering and monitoring HTTP traffic."],
+  ["Artificial Intelligence (AI)","A technology that simulates human intelligence, enabling computers to do tasks usually done by humans."],
+  ["Internet of Things (IoT)","A system of interrelated computing devices able to share data to automate processes."],
+  ["Virtual Reality (VR)","A computer-generated space where the user interacts with artificial objects through 3-D simulation."],
+  ["Neural Networks (NN)","Computing systems with interconnected nodes resembling neurons that recognize patterns and learn."],
+  ["Augmented Reality (AR)","An enhanced version of the real world integrating digital information with the environment in real time."],
+  ["Backpropagation","An algorithm that tests for errors working back from output nodes to input nodes."],
+  ["Unique Identifier (UID)","A numeric or alphanumeric string assigned to an entity to distinguish it from others in a system."],
+  ["Machine Learning (ML)","A subset of AI enabling software to learn from data and make predictions without explicit programming."],
+  ["Weight","A numerical value representing the strength of the connection between two neurons in a neural network."],
+  ["Human-level artificial intelligence (HLAI)","AI systems with human-like abilities in reasoning, learning, perception and problem solving."],
+  ["Turing Test","A test of whether a computer can show intelligent behavior like that of a human."]
+];
+
+// 4. Вопросы по темам (для устной части) — структурированные тезисы
+const QUESTIONS = [
+  {q:"Generations of computers", a:"5 generations. 1st (1940s): vacuum tubes, huge, high power consumption, one problem at a time. 2nd (late 1950s–60s): transistors, 10× faster, smaller. 3rd (1965–72): integrated circuits, ~1 million calc/sec, cheaper. 4th (mid-1970s–now): single microprocessor chip, GUI, networking. 5th: parallel processing + AI, natural language, human reasoning."},
+  {q:"Babbage & von Neumann", a:"Charles Babbage designed the Analytical Engine (1830s) — first machine resembling modern computers (ALU, control unit, memory, I/O). John von Neumann proposed the stored-program architecture: program and data kept together in memory; CPU fetches and executes instructions sequentially."},
+  {q:"Moore's Law", a:"Prediction by Gordon Moore (1965): computer processing power doubles approximately every two years as more transistors are placed on a circuit and manufacturing improves."},
+  {q:"Types of computers", a:"Mainframe — large, many users, thousands of queries (banks). Supercomputer — fastest, tens of thousands of processors, data-intensive tasks. Desktop PC — stationary. Laptop — portable, LCD, touchpad, battery. Tablet — touch screen, mobile OS, no physical keyboard. Smartphone — pocket-sized, mobile OS, cellular."},
+  {q:"CPU (three parts, performance factors)", a:"Three main parts: ALU (arithmetic & logic), Control Unit (interprets instructions), Registers (high-speed storage). Performance factors: clock speed (GHz), number of cores, cache size, bus width, SMT (multi-threading)."},
+  {q:"Cache memory; write-through vs write-back; cache hit", a:"Cache = very fast volatile memory buffering between RAM and CPU. Write-through: updates cache and main memory simultaneously. Write-back: updates cache first, RAM later. Cache hit: processor finds data in cache (miss = it reads slower RAM)."},
+  {q:"ROM and its types", a:"ROM = non-volatile, stores permanent instructions (BIOS, firmware, bootloader). Types: MROM (masked, factory-written), PROM (programmable once), EPROM (erasable with UV light), EEPROM (electrically erasable/rewritable)."},
+  {q:"RAM and its types", a:"RAM = volatile main memory, stores data/instructions being processed; lost on power off. Two types: SRAM (static, faster, used for cache, no refresh) and DRAM (dynamic, must be refreshed, cheaper, used for main memory)."},
+  {q:"Primary memory vs secondary storage", a:"Primary (cache, RAM): internal, directly accessed by CPU, fast, mostly volatile. Secondary (HDD, SSD, CD, USB): external, non-volatile, larger capacity, slower, for permanent storage."},
+  {q:"Classification of secondary storage", a:"Magnetic (HDD, magnetic tape, floppy) — data via magnetized particles. Optical (CD, DVD, Blu-ray) — reflective marks read by laser. Solid-state/flash (SSD, USB drive, memory card) — electronic circuits, no moving parts."},
+  {q:"HDD: construction & defragmentation", a:"HDD = spinning platters + read/write head that magnetizes/demagnetizes fields. Data on tracks/sectors. Fragmentation: file pieces scattered across the disk, slowing access. Defragmentation: reorganizes pieces contiguously to speed up access."},
+  {q:"Optical storage devices", a:"CD-ROM: pre-recorded, read-only. CD-R: blank, recordable once. CD-RW: write/erase/rewrite. DVD: higher capacity. Blu-ray (BD): highest capacity, blue laser. Data read as reflective marks (pits) by laser."},
+  {q:"Two types of flash memory", a:"NAND flash: slow access to large amounts of data — used in SSDs and USB drives (mass storage). NOR flash: fast access to small amounts — used in bootloaders and firmware (code execution)."},
+  {q:"Software: system vs application", a:"Software = programs/instructions. System software runs the computer (OS, device drivers, firmware, utilities). Application software does user tasks (word processor, spreadsheet, browser). System software supports the hardware and apps."},
+  {q:"OS: functions and types", a:"OS = programs managing hardware, user interface, environment for apps. Functions: memory management, process/multitasking, file management, device control, security. Types: single-user, multi-user, real-time, time-sharing. Examples: Windows, macOS, Linux, Android."},
+  {q:"Two types of multitasking", a:"Cooperative: OS never forces a context switch — a running process keeps control until it yields (older, risky if a program hangs). Preemptive: OS can interrupt and switch tasks by priority, preempting the active task (modern, more stable)."},
+  {q:"Network classification", a:"By size/area: PAN, LAN, MAN, WAN. By architecture: client-server vs peer-to-peer. By medium: wired vs wireless. By topology: bus, star, ring, mesh, tree, hybrid."},
+  {q:"Network topologies", a:"Bus: one backbone cable — cheap, but fails if cable breaks. Star: central hub — easy to manage, hub is single point of failure. Ring: continuous loop. Mesh: every device interconnected — reliable, expensive. Tree/Hybrid: combinations."},
+  {q:"Network hardware components", a:"Router — connects networks, routes packets. Switch — forwards data to a specific device by MAC address. Hub — broadcasts to all. Bridge — connects same-protocol networks. Gateway — connects different-protocol networks. NIC, modem, transceiver."},
+  {q:"OSI model", a:"7 layers: Physical (raw bits), Data link (node-to-node, MAC), Network (routing, IP), Transport (reliable delivery, TCP/UDP), Session (manage sessions), Presentation (translation/encryption), Application (user interface, HTTP/FTP/SMTP)."},
+  {q:"Wired internet connections", a:"Dial-up: phone line + analog modem, slow, one frequency for voice+data. DSL: broadband over phone line, voice + internet at once. Fiber-optic: fastest, light pulses through glass/plastic fiber. Also cable (coaxial)."},
+  {q:"Three types of DSL; DSL vs dial-up", a:"ADSL: asymmetric (download faster than upload). SDSL: symmetric (equal speeds). VDSL: very high bit-rate, fastest, short distance. DSL vs dial-up: DSL is broadband, always-on, simultaneous voice+data; dial-up is slow and ties up the phone line."},
+  {q:"Wireless internet technologies", a:"Wi-Fi (WLAN): short range, local. WiMAX: longer range, metropolitan. Cellular/satellite: wide coverage. Benefits: mobility, no cables. Downsides: interference, security risks, signal attenuation. Equipment: access point/router, transceiver, antenna."},
+  {q:"Internet vs WWW", a:"The Internet is the global physical network of interconnected computers (infrastructure). The WWW is an information system of documents/resources accessed via the Internet, identified by URLs and viewed through a browser. The Web runs on the Internet."},
+  {q:"Packet vs circuit switching", a:"Circuit switching: a dedicated path is reserved for the whole session (e.g. traditional phone). Packet switching: data split into packets routed independently (datagram) or via a set virtual circuit, then reassembled — efficient, shares the network."},
+  {q:"Three types of search engines; crawler steps", a:"Crawler-based (Google): automated. Human-powered directories: edited by people. Meta-search engines: query other engines, compile results. Crawler steps: 1) crawling (spider follows links), 2) indexing (store pages), 3) ranking (order by relevance)."},
+  {q:"Programming languages; compiler/interpreter/assembler", a:"Low-level: machine code (0/1) and assembly (symbolic). High-level: human-readable (Python, Java). Compiler: translates whole source to object code at once. Interpreter: translates line by line at runtime. Assembler: converts assembly into machine code."},
+  {q:"OOP and its three features", a:"OOP = paradigm based on classes and objects (data + methods). Encapsulation: bundles data and methods into one unit, hides internals. Inheritance: a class uses properties/behavior of another. Polymorphism: same operation behaves differently by object type/class."},
+  {q:"Three web design tools; website builders", a:"HTML (structure), CSS (style: fonts/colors/spacing), JavaScript (dynamic behavior). Website builders: create sites without coding. Advantages: fast, cheap, no coding skills. Disadvantages: limited customization, less control, possible performance/SEO limits."},
+  {q:"Frontend vs backend; SEO", a:"Frontend: visible client side (HTML/CSS/JS). Backend: server side (databases, logic). SEO: improves site visibility/ranking. On-page SEO: content, keywords, tags on your own page. Off-page SEO: external factors like backlinks from other sites."},
+  {q:"Malware types", a:"Ransomware: encrypts/blocks data, demands payment. Spyware: secretly gathers and sends data. Adware: unwanted ads. Trojan: pretends to be useful, hides malicious intent. Miner: uses your power to mine cryptocurrency for others."},
+  {q:"Four virus routines; virus vs worm", a:"Routines: Reproduction (self-replicate/infect), Misdirection (hide itself), Trigger (activate payload), Payload (do the damage). Virus attaches to a host file and needs it to spread; worm is standalone and spreads across networks by itself."},
+  {q:"Cybercrime types", a:"Phishing: fake messages to steal sensitive data. Website defacement: changing info on someone's site. Piggybacking: unauthorized entry following a legitimate user. Salami shaving: skimming tiny amounts from many accounts to profit."},
+  {q:"DoS vs DDoS", a:"DoS: one source floods a server/network with traffic to make it unavailable. DDoS: distributed — many compromised machines (a botnet) attack at once, harder to stop. Performed by overwhelming the target so it can't serve legitimate requests."},
+  {q:"Firewall and its filters", a:"Firewall: software+hardware protecting a network by filtering incoming/outgoing traffic. Filters can be based on IP addresses, domain names, ports/protocols, and specific keywords or content."},
+  {q:"Antivirus; signature vs heuristic scanning", a:"Antivirus detects/removes malware. Signature-based: matches files against a database of known virus signatures (exact match needed). Heuristic: detects suspicious behavior/patterns, catching new/unknown threats without an exact match. Signature = unique virus fingerprint."},
+  {q:"Encryption types; breaking a cipher", a:"Symmetric: one key for both encrypt and decrypt (fast). Asymmetric/public-key: public key encrypts, private key decrypts. Breaking a cipher: brute force (try all keys/passwords) and cryptanalysis (find a weakness in the algorithm)."},
+  {q:"Artificial neural networks", a:"ANN: nodes (neurons) in layers — input, hidden, output — connected by weighted links. Tasks: classification (assign labels to known categories) and clustering (group similar data without predefined labels), pattern recognition, prediction."},
+  {q:"Backpropagation; 'black boxes'", a:"Backpropagation: training algorithm that tests for errors working backward from output to input, adjusting weights to reduce error. NNs are called 'black boxes' because their internal decision logic in hidden layers is hard to interpret."},
+  {q:"IoT", a:"IoT: interrelated computing devices sharing data to automate processes. Used in smart homes, healthcare, agriculture, industry, transport, cities. Major problems: security/privacy risks, lack of standards, data overload, scalability and power constraints."}
+];
+
+</script>
+<script>
+// ===== ТРЕНАЖЁР · ЛОГИКА =====
+const app = document.getElementById('app');
+const norm = s => s.toLowerCase().replace(/[.,()/—–-]/g,' ').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (arr,n,not) => shuffle(arr.filter(x=>x!==not)).slice(0,n);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ---- ПРОГРЕСС (localStorage, с фолбэком если недоступен) ----
+const STORE='itexam_v2';
+let mem; try{ mem=JSON.parse(localStorage.getItem(STORE))||{}; }catch(e){ mem={}; }
+let _ok = (()=>{ try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true;}catch(e){return false;} })();
+function save(){ if(_ok){ try{localStorage.setItem(STORE,JSON.stringify(mem));}catch(e){} } }
+function rec(key){ return mem[key] || (mem[key]={seen:0,right:0}); }
+// 0..1 уверенность по слову
+function conf(key){ const r=mem[key]; if(!r||!r.seen) return 0; return r.right/r.seen; }
+function logAnswer(key,ok){ const r=rec(key); r.seen++; if(ok)r.right++; save(); }
+// мастерство блока: доля слов с conf>=0.6
+function mastery(pool,keyf){ let done=0; pool.forEach(p=>{ if(conf(keyf(p))>=0.6) done++; }); return pool.length? done/pool.length : 0; }
+// слабые-первыми: сортируем по уверенности (низкая раньше), новые в середину
+function weighted(pool,keyf){
+  return [...pool].sort((a,b)=>{
+    const ca=mem[keyf(a)]?conf(keyf(a)):0.5, cb=mem[keyf(b)]?conf(keyf(b)):0.5;
+    return (ca-cb) + (Math.random()-0.5)*0.3;
+  });
+}
+function resetProgress(){ if(confirm('Сбросить всю статистику и прогресс?')){ mem={}; save(); home(); } }
+
+// streak (дни подряд)
+function touchStreak(){
+  const today=new Date().toISOString().slice(0,10);
+  if(!mem._streak) mem._streak={last:null,count:0};
+  const s=mem._streak;
+  if(s.last===today) return;
+  const yest=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  s.count = (s.last===yest)? s.count+1 : 1;
+  s.last=today; save();
+}
+function streakHTML(){
+  const s=mem._streak; const c=s?s.count:0;
+  const total=Object.keys(mem).filter(k=>!k.startsWith('_')).length;
+  return `<b>${c}🔥</b>${c?'дней подряд':'начни сегодня'}<div style="margin-top:6px;opacity:.7">${total} слов в работе</div>`;
+}
+
+// ---- HOME ----
+function home(){
+  document.getElementById('streakbox').innerHTML = streakHTML();
+  const vM=mastery(VOCAB,p=>'v:'+p[0]), aM=mastery(ABBR,p=>'a:'+p[0]), dM=mastery(DEFS,p=>'d:'+p[0]);
+  app.innerHTML = `
+  <div class="modes">
+    ${card('vocab','LEX','Лексика RU→EN','Перевод терминов с русского. Ядро билета — 4 балла.',VOCAB.length+' слов','var(--mint)',vM)}
+    ${card('defs','DEF','Определения','Угадай термин по описанию на английском. 6 баллов.',DEFS.length+' шт','var(--amber)',dM)}
+    ${card('abbr','ABR','Аббревиатуры','Расшифровка сокращений. Лёгкие 2 балла.',ABBR.length+' шт','var(--mint)',aM)}
+    ${card('match','MTCH','Match — пары','Соедини английское и русское. Быстро и наглядно.','на скорость','var(--amber)',null)}
+    ${card('speed','SPD','Спринт 60 сек','Сколько слов успеешь за минуту. На рефлекс.','таймер','var(--rust)',null)}
+    ${card('spell','SPL','Собери термин','Определение + первые буквы. Вписываешь термин.','подсказки','var(--mint)',null)}
+    ${card('flash','FLSH','Флэш-карточки','Спокойное повторение в обе стороны.','все слова','var(--amber)',null)}
+    ${card('topics','TOP','Вопросы по темам','40 тезисов-шпаргалок к устной части. 12 баллов.',QUESTIONS.length+' тем','var(--mint)',null)}
+    ${card('exam','EXAM','Режим экзамена','Смешанный прогон под оценку из 30.','20 вопросов','var(--rust)',null)}
+    ${card('weak','WEAK','Работа над ошибками','Только слова, которые даются тяжело.',weakCount()+' слабых','var(--rust)',null)}
+  </div>
+  <div class="card small">
+    <b style="color:var(--ink)">Стратегия на 11+:</b> сначала прогони <b>Лексику</b> и <b>Аббревиатуры</b> до зелёных полосок — это самые набираемые очки.
+    Дорожки под каждым режимом показывают, насколько ты его освоил. Слова, где ты ошибаешься, тренажёр сам подкидывает чаще.
+    Перед экзаменом — <b>Режим экзамена</b> для проверки.
+  </div>`;
+}
+function weakCount(){ return [...VOCAB.map(p=>['v:'+p[0]]),...ABBR.map(p=>['a:'+p[0]]),...DEFS.map(p=>['d:'+p[0]])].filter(([k])=>{const r=mem[k];return r&&r.seen>=2&&conf(k)<0.6;}).length; }
+function card(id,ic,t,d,badge,accent,m){
+  const bar = m===null?'':`<div class="mastery"><i style="width:${Math.round(m*100)}%"></i></div>`;
+  return `<button class="mode" style="--accent:${accent}" onclick="start('${id}')">
+    <div class="ic">${ic}</div><div class="mt">${t}</div><div class="md">${d}</div>
+    <div class="badge">${badge}</div>${bar}</button>`;
+}
+const backBtn = `<button class="back" onclick="home()">← все режимы</button>`;
+
+function start(mode){
+  touchStreak();
+  if(mode==='vocab') return typeQuiz('Лексика RU→EN','v', VOCAB.map(p=>({k:'v:'+p[0],prompt:p[1],answer:p[0],alts:p[0].split(/[\/,]/).map(s=>s.trim())})),'Переведи на английский');
+  if(mode==='abbr')  return typeQuiz('Аббревиатуры','a', ABBR.map(p=>({k:'a:'+p[0],prompt:p[0],answer:p[1],alts:[p[1]],loose:true})),'Расшифруй');
+  if(mode==='defs')  return mcQuiz();
+  if(mode==='match') return matchGame();
+  if(mode==='speed') return speedDrill();
+  if(mode==='spell') return spellMode();
+  if(mode==='flash') return flash();
+  if(mode==='topics')return topics();
+  if(mode==='exam')  return exam();
+  if(mode==='weak')  return weakMode();
+}
+
+// ---- ВВОД ОТВЕТА (лексика / аббревиатуры) ----
+function typeQuiz(title,scope,pool,instr){
+  let items = weighted(pool,x=>x.k), i=0, score=0, miss=[];
+  const total = items.length;
+  function render(){
+    if(i>=total) return finish();
+    const it=items[i];
+    app.innerHTML=`${backBtn}
+    <div class="bar"><span>${title}</span><span><span class="score">✓ ${score}</span> · <span class="miss">✗ ${miss.length}</span></span></div>
+    <div class="trace"><i style="width:${i/total*100}%"></i></div>
+    <div class="card">
+      <div class="pill">${instr} · ${i+1} / ${total}${conf(it.k)>=0.6?' · ●':''}</div>
+      <div class="prompt">${esc(it.prompt)}</div>
+      <input class="txt" id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ответ...">
+      <div id="fb"></div>
+      <div class="row">
+        <button class="b primary" id="chk">Проверить</button>
+        <button class="b ghost" id="skip">Не знаю →</button>
+      </div>
+    </div>`;
+    const inp=document.getElementById('inp');inp.focus();
+    const reveal=ok=>{
+      if(ok)score++;else miss.push(it); logAnswer(it.k,ok);
+      document.getElementById('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}">${ok?'✓ верно':'✗ правильно:'}</div><div class="answer">${esc(it.answer)}</div>`;
+      const c=document.getElementById('chk');c.textContent='Дальше →';c.onclick=()=>{i++;render();};
+      document.getElementById('skip').style.display='none';inp.disabled=true;c.focus();
+    };
+    const check=()=>{const v=norm(inp.value);if(!v)return;
+      const ok=it.alts.some(a=>{const na=norm(a);return na===v||(it.loose&&v.length>4&&na.includes(v));});reveal(ok);};
+    document.getElementById('chk').onclick=check;
+    document.getElementById('skip').onclick=()=>reveal(false);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.disabled?(i++,render()):check();}});
+  }
+  function finish(){ showDone(title,score,total,miss.map(m=>`${m.prompt} → ${m.answer}`),
+    ()=>typeQuiz(title,scope,pool,instr),
+    miss.length?()=>typeQuiz(title+' · ошибки',scope,miss.map(m=>m),instr):null); }
+  render();
+}
+
+// ---- ВЫБОР ТЕРМИНА по определению ----
+function mcQuiz(customPool,customTitle){
+  let pool = customPool || DEFS;
+  let items = weighted(pool,p=>'d:'+p[0]).slice(0,40), i=0, score=0, miss=[];
+  const total=items.length, title=customTitle||'Определения';
+  function render(){
+    if(i>=total) return finish();
+    const it=items[i];
+    const opts=shuffle([it[0],...pick(DEFS.map(d=>d[0]),3,it[0])]);
+    app.innerHTML=`${backBtn}
+    <div class="bar"><span>${title}</span><span><span class="score">✓ ${score}</span> · <span class="miss">✗ ${miss.length}</span></span></div>
+    <div class="trace"><i style="width:${i/total*100}%"></i></div>
+    <div class="card">
+      <div class="pill">Какой термин описан? · ${i+1} / ${total}</div>
+      <div class="prompt" style="font-size:19px;font-weight:550;line-height:1.4">${esc(it[1])}</div>
+      <div class="opts" id="opts">${opts.map((o,n)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${'ABCD'[n]}</span>${esc(o)}</button>`).join('')}</div>
+    </div>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(b,it));
+  }
+  function choose(btn,it){
+    const ok=btn.dataset.o===it[0]; if(ok)score++;else miss.push(it); logAnswer('d:'+it[0],ok);
+    document.querySelectorAll('.opt').forEach(b=>{b.style.pointerEvents='none';
+      if(b.dataset.o===it[0])b.classList.add('correct');else if(b===btn)b.classList.add('wrong');else b.classList.add('dim');});
+    const nx=document.createElement('button');nx.className='b primary';nx.style.marginTop='14px';nx.textContent='Дальше →';
+    nx.onclick=()=>{i++;render();};document.getElementById('opts').after(nx);nx.focus();
+    document.addEventListener('keydown',function h(e){if(e.key==='Enter'){nx.click();document.removeEventListener('keydown',h);}});
+  }
+  function finish(){ showDone(title,score,total,miss.map(m=>m[0]),()=>mcQuiz(customPool,customTitle),null); }
+  render();
+}
+
+// ---- MATCH: соедини пары ----
+function matchGame(){
+  let rounds=shuffle(VOCAB), idx=0, totalMatched=0, mistakes=0;
+  const perRound=6, totalRounds=6;
+  let sel=null;
+  function round(){
+    if(idx>=totalRounds) return finish();
+    const set=rounds.slice(idx*perRound,idx*perRound+perRound);
+    if(set.length<perRound){ idx=totalRounds; return finish(); }
+    const left=shuffle(set.map(p=>({txt:p[0],id:p[0]})));
+    const right=shuffle(set.map(p=>({txt:p[1],id:p[0]})));
+    sel=null;
+    app.innerHTML=`${backBtn}
+    <div class="bar"><span>Match · раунд ${idx+1}/${totalRounds}</span><span><span class="score">✓ ${totalMatched}</span> · <span class="miss">✗ ${mistakes}</span></span></div>
+    <div class="trace"><i style="width:${idx/totalRounds*100}%"></i></div>
+    <div class="card">
+      <div class="pill">Соедини английское ↔ русское</div>
+      <div class="match-grid">
+        <div class="mcol" id="L">${left.map(x=>`<button class="mtile" data-side="L" data-id="${esc(x.id)}">${esc(x.txt)}</button>`).join('')}</div>
+        <div class="mcol" id="R">${right.map(x=>`<button class="mtile" data-side="R" data-id="${esc(x.id)}">${esc(x.txt)}</button>`).join('')}</div>
+      </div>
+    </div>`;
+    document.querySelectorAll('.mtile').forEach(t=>t.onclick=()=>tap(t));
+  }
+  function tap(t){
+    if(t.classList.contains('gone'))return;
+    if(!sel){ sel=t; t.classList.add('sel'); return; }
+    if(sel===t){ sel.classList.remove('sel'); sel=null; return; }
+    if(sel.dataset.side===t.dataset.side){ sel.classList.remove('sel'); sel=t; t.classList.add('sel'); return; }
+    // пара выбрана
+    if(sel.dataset.id===t.dataset.id){
+      [sel,t].forEach(x=>{x.classList.remove('sel');x.classList.add('gone');});
+      logAnswer('v:'+t.dataset.id,true); totalMatched++;
+      sel=null;
+      if(document.querySelectorAll('.mtile:not(.gone)').length===0){ idx++; setTimeout(round,350); }
+    } else {
+      mistakes++; logAnswer('v:'+sel.dataset.id,false);
+      const a=sel,b=t; a.classList.add('bad');b.classList.add('bad');
+      setTimeout(()=>{a.classList.remove('sel','bad');b.classList.remove('bad');},360); sel=null;
+    }
+  }
+  function finish(){
+    const acc = totalMatched+mistakes? Math.round(totalMatched/(totalMatched+mistakes)*100):100;
+    showDone('Match',totalMatched,totalMatched+mistakes,
+      mistakes?[`Ошибок при сопоставлении: ${mistakes}. Точность ${acc}%`]:[], matchGame, null);
+  }
+  round();
+}
+
+// ---- SPEED DRILL: 60 сек ----
+function speedDrill(){
+  let pool=weighted(VOCAB,p=>'v:'+p[0]), i=0, score=0, miss=[], time=60, timer=null, started=false;
+  function render(){
+    const p=pool[i%pool.length];
+    const opts=shuffle([p[0],...pick(VOCAB.map(v=>v[0]),3,p[0])]);
+    app.innerHTML=`${backBtn}
+    <div class="bar"><span>Спринт · <span class="score">${score} верных</span></span><span class="timer ${time<=10?'low':''}" id="tm">⏱ ${time}s</span></div>
+    <div class="trace"><i style="width:${time/60*100}%"></i></div>
+    <div class="card">
+      <div class="pill">${started?'Быстро! английский вариант':'Нажми любой ответ — пойдёт отсчёт'}</div>
+      <div class="prompt">${esc(p[1])}</div>
+      <div class="opts">${opts.map((o,n)=>`<button class="opt" data-ok="${o===p[0]?1:0}" data-id="${esc(p[0])}"><span class="k">${'ABCD'[n]}</span>${esc(o)}</button>`).join('')}</div>
+    </div>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(!started){started=true;timer=setInterval(tick,1000);}
+      const ok=b.dataset.ok==='1'; logAnswer('v:'+b.dataset.id,ok);
+      if(ok){score++;} else {miss.push(p); b.classList.add('wrong'); }
+      i++; setTimeout(render, ok?60:260);
+    });
+    document.getElementById('tm');
+  }
+  function tick(){ time--; const t=document.getElementById('tm'); if(t){t.textContent='⏱ '+time+'s'; if(time<=10)t.classList.add('low');}
+    const tr=document.querySelector('.trace>i'); if(tr)tr.style.width=time/60*100+'%';
+    if(time<=0){clearInterval(timer);finish();} }
+  function finish(){ showDone('Спринт 60 сек',score,score+miss.length,
+    [`За минуту: ${score} верных ответов`,...(miss.length?['Промахи: '+[...new Set(miss.map(m=>m[1]))].slice(0,12).join(', ')]:[])],
+    speedDrill,null); }
+  render();
+}
+
+// ---- SPELL: собери термин по определению + буквам ----
+function spellMode(){
+  let items=weighted(DEFS,p=>'d:'+p[0]).slice(0,25), i=0, score=0, miss=[];
+  const total=items.length;
+  function render(){
+    if(i>=total)return finish();
+    const it=items[i]; const ans=it[0];
+    const hint = ans.replace(/[A-Za-zА-Яа-я]/g,(c,idx)=> idx<2?c:'·');
+    app.innerHTML=`${backBtn}
+    <div class="bar"><span>Собери термин</span><span><span class="score">✓ ${score}</span> · <span class="miss">✗ ${miss.length}</span></span></div>
+    <div class="trace"><i style="width:${i/total*100}%"></i></div>
+    <div class="card">
+      <div class="pill">Впиши термин · ${i+1} / ${total}</div>
+      <div class="prompt" style="font-size:18px;font-weight:550;line-height:1.4">${esc(it[1])}</div>
+      <div class="hint" style="margin-top:12px;font-size:15px;letter-spacing:2px">${esc(hint)}</div>
+      <input class="txt" id="inp" autocomplete="off" spellcheck="false" placeholder="термин...">
+      <div id="fb"></div>
+      <div class="row"><button class="b primary" id="chk">Проверить</button><button class="b ghost" id="skip">Не знаю →</button></div>
+    </div>`;
+    const inp=document.getElementById('inp');inp.focus();
+    const reveal=ok=>{ if(ok)score++;else miss.push(it); logAnswer('d:'+ans,ok);
+      document.getElementById('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}">${ok?'✓ верно':'✗ правильно:'}</div><div class="answer">${esc(ans)}</div>`;
+      const c=document.getElementById('chk');c.textContent='Дальше →';c.onclick=()=>{i++;render();};
+      document.getElementById('skip').style.display='none';inp.disabled=true;c.focus(); };
+    const check=()=>{const v=norm(inp.value);if(!v)return; const na=norm(ans);
+      reveal(v===na || (v.length>4 && na.startsWith(v)) || na.replace(/ /g,'')===v.replace(/ /g,''));};
+    document.getElementById('chk').onclick=check;
+    document.getElementById('skip').onclick=()=>reveal(false);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.disabled?(i++,render()):check();}});
+  }
+  function finish(){ showDone('Собери термин',score,total,miss.map(m=>m[0]),spellMode,null); }
+  render();
+}
+
+// ---- ФЛЭШ-КАРТОЧКИ ----
+function flash(){
+  let deck=weighted(VOCAB,p=>'v:'+p[0]), i=0, dir='ru', flipped=false;
+  function render(){
+    const p=deck[i], front=dir==='ru'?p[1]:p[0], back=dir==='ru'?p[0]:p[1];
+    app.innerHTML=`${backBtn}
+    <div class="toolbar">
+      <span class="chip ${dir==='ru'?'on':''}" onclick="window._sd('ru')">RU → EN</span>
+      <span class="chip ${dir==='en'?'on':''}" onclick="window._sd('en')">EN → RU</span>
+      <span class="chip" onclick="window._rs()">⟳ перемешать</span>
+    </div>
+    <div class="bar"><span>Карточка ${i+1} / ${deck.length}</span><span class="hint">тап — перевернуть</span></div>
+    <div class="trace"><i style="width:${(i+1)/deck.length*100}%"></i></div>
+    <div class="card" id="fc" style="min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;user-select:none">
+      <div class="pill">${flipped?'ответ':(dir==='ru'?'русский':'english')}</div>
+      <div class="prompt" style="margin-top:12px">${esc(flipped?back:front)}</div>
+    </div>
+    <div class="row">
+      <button class="b ghost" onclick="window._pv()">← назад</button>
+      <button class="b ghost" id="hard">отметить сложным</button>
+      <button class="b primary" onclick="window._nx()">дальше →</button>
+    </div>`;
+    document.getElementById('fc').onclick=()=>{flipped=!flipped;render();};
+    document.getElementById('hard').onclick=()=>{logAnswer('v:'+p[0],false);window._nx();};
+  }
+  window._sd=d=>{dir=d;flipped=false;render();};
+  window._rs=()=>{deck=shuffle(deck);i=0;flipped=false;render();};
+  window._nx=()=>{i=(i+1)%deck.length;flipped=false;render();};
+  window._pv=()=>{i=(i-1+deck.length)%deck.length;flipped=false;render();};
+  render();
+}
+
+// ---- ВОПРОСЫ ПО ТЕМАМ ----
+function topics(){
+  app.innerHTML=`${backBtn}
+  <div class="card small">Тезисы-шпаргалки к устной части. Нажми на вопрос — раскроется ответ. На экзамене на обдумывание дают 40–60 сек, отвечай по структуре.</div>
+  <div class="qlist">
+    ${QUESTIONS.map((it,n)=>`
+      <div class="qitem">
+        <div class="qhead" onclick="this.classList.toggle('act');this.nextElementSibling.classList.toggle('open')">
+          <span><span class="n">${String(n+1).padStart(2,'0')}</span>&nbsp;&nbsp;${esc(it.q)}</span><span class="arw">▾</span>
+        </div>
+        <div class="qbody"><div class="inner">${esc(it.a)}</div></div>
+      </div>`).join('')}
+  </div>`;
+}
+
+// ---- РЕЖИМ ЭКЗАМЕНА ----
+function exam(){
+  const qs=[];
+  weighted(VOCAB,p=>'v:'+p[0]).slice(0,8).forEach(p=>qs.push({type:'type',k:'v:'+p[0],prompt:p[1],answer:p[0],alts:p[0].split(/[\/,]/).map(s=>s.trim()),tag:'Лексика'}));
+  weighted(ABBR,p=>'a:'+p[0]).slice(0,4).forEach(p=>qs.push({type:'type',k:'a:'+p[0],prompt:p[0],answer:p[1],alts:[p[1]],loose:true,tag:'Аббревиатура'}));
+  weighted(DEFS,p=>'d:'+p[0]).slice(0,8).forEach(p=>qs.push({type:'mc',k:'d:'+p[0],prompt:p[1],answer:p[0],tag:'Определение'}));
+  const items=shuffle(qs); let i=0,score=0,miss=[]; const total=items.length;
+  function head(){return `${backBtn}
+    <div class="bar"><span>Экзамен</span><span><span class="score">✓ ${score}</span> · <span class="miss">✗ ${miss.length}</span></span></div>
+    <div class="trace"><i style="width:${i/total*100}%"></i></div>`;}
+  function render(){
+    if(i>=total)return finish();
+    const it=items[i];
+    if(it.type==='type'){
+      app.innerHTML=head()+`<div class="card"><div class="pill">${it.tag} · ${i+1}/${total}</div>
+        <div class="prompt">${esc(it.prompt)}</div>
+        <input class="txt" id="inp" autocomplete="off" spellcheck="false" placeholder="ответ...">
+        <div id="fb"></div>
+        <div class="row"><button class="b primary" id="chk">Проверить</button><button class="b ghost" id="skip">Не знаю →</button></div></div>`;
+      const inp=document.getElementById('inp');inp.focus();
+      const reveal=ok=>{if(ok)score++;else miss.push(it);logAnswer(it.k,ok);
+        document.getElementById('fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}">${ok?'✓ верно':'✗ правильно:'}</div><div class="answer">${esc(it.answer)}</div>`;
+        const c=document.getElementById('chk');c.textContent='Дальше →';c.onclick=()=>{i++;render();};
+        document.getElementById('skip').style.display='none';inp.disabled=true;c.focus();};
+      const check=()=>{const v=norm(inp.value);if(!v)return;reveal(it.alts.some(a=>{const na=norm(a);return na===v||(it.loose&&v.length>4&&na.includes(v));}));};
+      document.getElementById('chk').onclick=check;document.getElementById('skip').onclick=()=>reveal(false);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.disabled?(i++,render()):check();}});
+    } else {
+      const opts=shuffle([it.answer,...pick(DEFS.map(d=>d[0]),3,it.answer)]);
+      app.innerHTML=head()+`<div class="card"><div class="pill">${it.tag} · ${i+1}/${total}</div>
+        <div class="prompt" style="font-size:18px;font-weight:550;line-height:1.4">${esc(it.prompt)}</div>
+        <div class="opts">${opts.map((o,n)=>`<button class="opt" data-o="${esc(o)}"><span class="k">${'ABCD'[n]}</span>${esc(o)}</button>`).join('')}</div></div>`;
+      document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const ok=b.dataset.o===it.answer;if(ok)score++;else miss.push(it);logAnswer(it.k,ok);
+        document.querySelectorAll('.opt').forEach(x=>{x.style.pointerEvents='none';
+          if(x.dataset.o===it.answer)x.classList.add('correct');else if(x===b)x.classList.add('wrong');else x.classList.add('dim');});
+        const nx=document.createElement('button');nx.className='b primary';nx.style.marginTop='14px';nx.textContent='Дальше →';
+        nx.onclick=()=>{i++;render();};document.querySelector('.opts').after(nx);nx.focus();
+        document.addEventListener('keydown',function h(e){if(e.key==='Enter'){nx.click();document.removeEventListener('keydown',h);}});
+      });
+    }
+  }
+  function finish(){
+    showDone('Экзамен',score,total,miss.map(m=>`${String(m.prompt).slice(0,40)}${String(m.prompt).length>40?'…':''} → ${m.answer}`),exam,null,true);
+  }
+  render();
+}
+
+// ---- РАБОТА НАД ОШИБКАМИ ----
+function weakMode(){
+  const vw=VOCAB.filter(p=>{const r=mem['v:'+p[0]];return r&&r.seen>=2&&conf('v:'+p[0])<0.6;});
+  const aw=ABBR.filter(p=>{const r=mem['a:'+p[0]];return r&&r.seen>=2&&conf('a:'+p[0])<0.6;});
+  const dw=DEFS.filter(p=>{const r=mem['d:'+p[0]];return r&&r.seen>=2&&conf('d:'+p[0])<0.6;});
+  const pool=[
+    ...vw.map(p=>({k:'v:'+p[0],prompt:p[1],answer:p[0],alts:p[0].split(/[\/,]/).map(s=>s.trim())})),
+    ...aw.map(p=>({k:'a:'+p[0],prompt:p[0],answer:p[1],alts:[p[1]],loose:true})),
+    ...dw.map(p=>({k:'d:'+p[0],prompt:p[1],answer:p[0],alts:[p[0]]}))
+  ];
+  if(!pool.length){
+    app.innerHTML=`${backBtn}<div class="card done"><div class="pill">Работа над ошибками</div>
+      <div class="big" style="color:var(--mint)">∅</div>
+      <div class="small" style="max-width:380px;margin:0 auto">Слабых слов пока нет — либо ты ещё мало занимался, либо всё отлично.<br><br>Прогони несколько раундов в других режимах, и сюда попадут слова, где ты ошибаешься.</div>
+      <div class="row" style="max-width:300px;margin:16px auto 0"><button class="b primary" onclick="home()">К режимам</button></div></div>`;
+    return;
+  }
+  typeQuiz('Работа над ошибками','w',shuffle(pool),'Вспомни правильный ответ');
+}
+
+// ---- ЭКРАН РЕЗУЛЬТАТА ----
+function showDone(title,score,total,missList,retry,retryMiss,isExam){
+  const pct=total?Math.round(score/total*100):0;
+  let verdict,color;
+  if(isExam){
+    const scaled=Math.round(score/total*30);
+    if(scaled>=11){verdict=`Сдано · ≈ ${scaled}/30`;color='var(--mint)';}
+    else{verdict=`Не хватает · ≈ ${scaled}/30 (нужно 11)`;color='var(--rust)';}
+  } else {
+    if(pct>=80){verdict='Отлично';color='var(--mint)';}
+    else if(pct>=50){verdict='Норм, повтори ещё';color='var(--amber)';}
+    else{verdict='Прогони заново';color='var(--rust)';}
+  }
+  app.innerHTML=`${backBtn}
+  <div class="card done">
+    <div class="pill">${title} · результат</div>
+    <div class="big" style="color:${color}">${score}<span style="font-size:24px;color:var(--dim)"> / ${total}</span></div>
+    <div class="lbl">${pct}% правильных</div>
+    <div class="verdict" style="color:${color}">${verdict}</div>
+    <div class="row" style="max-width:440px;margin:0 auto">
+      <button class="b primary" id="rt">Пройти заново</button>
+      ${retryMiss?`<button class="b ghost" id="rm">Только ошибки (${missList.length})</button>`:''}
+      <button class="b ghost" onclick="home()">К режимам</button>
+    </div>
+  </div>
+  ${missList.length?`<div class="card"><div class="pill" style="margin-bottom:12px">Разбор · повтори это</div>
+    <div class="qlist">${missList.map(m=>`<div class="small" style="padding:8px 0;border-bottom:1px solid var(--line)">${esc(m)}</div>`).join('')}</div></div>`:''}`;
+  document.getElementById('rt').onclick=retry;
+  if(retryMiss)document.getElementById('rm').onclick=retryMiss;
+}
+
+home();
+
+</script>
+</body>
+</html>
